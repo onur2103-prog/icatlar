@@ -43,7 +43,7 @@ input[type=file]{display:none}
 </head>
 <body>
 <h1>🎄 Noel Yüz Değiştir</h1>
-<p class="sub">1) Karakter seç · 2) Fotoğraf çek · 3) İndir · <b>sürüm 8</b></p>
+<p class="sub">1) Karakter seç · 2) Fotoğraf çek · 3) İndir · <b>sürüm 9</b></p>
 <div id="msg"></div>
 <div class="app">
  <div class="left">
@@ -99,6 +99,7 @@ function rect(img){
   const W=cv.width,H=cv.height,s=Math.min(W*0.92/img.naturalWidth,H*0.92/img.naturalHeight);
   const w=img.naturalWidth*s,h=img.naturalHeight*s;return{x:(W-w)/2,y:(H-h)/2,w,h};
 }
+function hole0(){const c=CHARS[sel],r=rect(imgs[sel]);return{cx:r.x+c.fx*r.w,cy:r.y+c.fy*r.h,w:c.hw*r.w*1.15,h:c.hh*r.h*1.15};}
 function hole(){
   const c=CHARS[sel],r=rect(imgs[sel]);
   return{cx:r.x+c.fx*r.w+offX,cy:r.y+c.fy*r.h+offY,w:c.hw*r.w*1.15,h:c.hh*r.h*1.15,r};
@@ -113,7 +114,8 @@ function drawTo(ctx,src,zm,rt,mir){
     const k=zm,bw=h.w*k,bh=h.h*k;
     const s=Math.max(bw/sw,bh/sh);
     const fw=sw*s,fh=sh*s;
-    ctx.save();ctx.translate(h.cx,h.cy);ctx.rotate(rt*Math.PI/180);if(mir)ctx.scale(-1,1);
+    const hc=hole0();ctx.save();ctx.beginPath();ctx.ellipse(hc.cx,hc.cy,hc.w*0.62,hc.h*0.62,0,0,7);ctx.clip();
+    ctx.translate(h.cx,h.cy);ctx.rotate(rt*Math.PI/180);if(mir)ctx.scale(-1,1);
     ctx.drawImage(src,-fw/2,-fh/2,fw,fh);ctx.restore();
   }else{
     ctx.fillStyle='#f1f1f1';ctx.beginPath();ctx.ellipse(h.cx,h.cy,h.w/2,h.h/2,0,0,7);ctx.fill();
