@@ -27,8 +27,12 @@ input[type=file]{display:none}
 #msg{display:none;background:#fff3c4;color:#5a0d17;border-radius:10px;padding:10px;margin:0 auto 12px;max-width:620px;font-size:.85rem;font-weight:700;text-align:center}
 #camv{display:none;position:fixed;inset:0;background:#000;z-index:99;flex-direction:column}
 #camv.on{display:flex}
-#vid{flex:1;width:100%;object-fit:cover;min-height:0}
-#vid.mir{transform:scaleX(-1)}
+#vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#lv{flex:1;width:100%;min-height:0;object-fit:contain;background:#fff;touch-action:none}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#111}
+.strip img{height:64px;width:52px;object-fit:contain;background:#fff;border-radius:8px;border:3px solid transparent;flex:none}
+.strip img.on{border-color:#ffd84d}
+.chint{position:absolute;top:10px;left:0;right:0;text-align:center;color:#5a0d17;font-weight:700;font-size:.85rem;pointer-events:none}
 .cbar{display:flex;justify-content:space-around;align-items:center;padding:18px 0 28px;background:#000}
 .cb{width:56px;height:56px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:1.5rem}
 .shot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#ffd84d}
@@ -39,7 +43,7 @@ input[type=file]{display:none}
 </head>
 <body>
 <h1>🎄 Noel Yüz Değiştir</h1>
-<p class="sub">Karakter seç · fotoğrafını yükle · yüzünü sürükle · indir · <b>sürüm 7</b></p>
+<p class="sub">1) Karakter seç · 2) Fotoğraf çek · 3) İndir · <b>sürüm 8</b></p>
 <div id="msg"></div>
 <div class="app">
  <div class="left">
@@ -62,6 +66,9 @@ input[type=file]{display:none}
 </div>
 <div id="camv">
  <video id="vid" autoplay playsinline muted></video>
+ <canvas id="lv" width="800" height="1000"></canvas>
+ <div class="chint">Yüzünü deliğe getir · iki parmakla yakınlaştır</div>
+ <div class="strip" id="strip"></div>
  <div class="cbar">
   <button class="cb" onclick="closeCam()">✕</button>
   <button class="shot" onclick="snap()"></button>
@@ -84,8 +91,7 @@ const grid=document.getElementById('grid');
 CHARS.forEach((c,i)=>{
   const d=document.createElement('div');d.className='ch'+(i?'':' on');
   d.innerHTML='<img src="'+c.src+'"><span>'+c.label+'</span>';
-  d.onclick=()=>{sel=i;offX=offY=0;zoom=1;sz.value=z2s(1);rot.value=0;
-    document.querySelectorAll('.ch').forEach((e,j)=>e.classList.toggle('on',j===i));draw();};
+  d.onclick=()=>pickChar(i);
   grid.appendChild(d);
 });
 
@@ -97,16 +103,18 @@ function hole(){
   const c=CHARS[sel],r=rect(imgs[sel]);
   return{cx:r.x+c.fx*r.w+offX,cy:r.y+c.fy*r.h+offY,w:c.hw*r.w*1.15,h:c.hh*r.h*1.15,r};
 }
-function draw(){
+function draw(){drawTo(ctx,face,zoom,+rot.value,false);}
+function drawTo(ctx,src,zm,rt,mir){
   const img=imgs[sel];if(!img.naturalWidth)return;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
   const h=hole();
-  if(face){
-    const k=zoom,bw=h.w*k,bh=h.h*k;
-    const s=Math.max(bw/face.naturalWidth,bh/face.naturalHeight);
-    const fw=face.naturalWidth*s,fh=face.naturalHeight*s;
-    ctx.save();ctx.translate(h.cx,h.cy);ctx.rotate(rot.value*Math.PI/180);
-    ctx.drawImage(face,-fw/2,-fh/2,fw,fh);ctx.restore();
+  const sw=src&&(src.naturalWidth||src.videoWidth),sh=src&&(src.naturalHeight||src.videoHeight);
+  if(src&&sw){
+    const k=zm,bw=h.w*k,bh=h.h*k;
+    const s=Math.max(bw/sw,bh/sh);
+    const fw=sw*s,fh=sh*s;
+    ctx.save();ctx.translate(h.cx,h.cy);ctx.rotate(rt*Math.PI/180);if(mir)ctx.scale(-1,1);
+    ctx.drawImage(src,-fw/2,-fh/2,fw,fh);ctx.restore();
   }else{
     ctx.fillStyle='#f1f1f1';ctx.beginPath();ctx.ellipse(h.cx,h.cy,h.w/2,h.h/2,0,0,7);ctx.fill();
     ctx.fillStyle='#999';ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.fillText('📷',h.cx,h.cy+10);
@@ -121,7 +129,7 @@ async function openCam(){
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
-    vid.srcObject=stream;vid.classList.toggle('mir',facing==='user');camv.classList.add('on');
+    vid.srcObject=stream;await vid.play().catch(()=>{});msg.style.display='none';buildStrip();camv.classList.add('on');live=true;loop();
   }catch(e){stopCam();
     const why=!window.isSecureContext?'Sayfa güvenli bağlantıda açılmadı ('+location.protocol+')':
       !(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?'Bu tarayıcı kamerayı desteklemiyor':
@@ -129,14 +137,27 @@ async function openCam(){
     msg.textContent='Kamera açılamadı: '+why+' ('+location.protocol+'//'+location.host+')';msg.style.display='block';}
 }
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
-function closeCam(){stopCam();camv.classList.remove('on');}
+function closeCam(){live=false;stopCam();camv.classList.remove('on');}
+const lv=document.getElementById('lv'),lctx=lv.getContext('2d'),strip=document.getElementById('strip');
+let live=false,liveZoom=2.6;
+function loop(){if(!live)return;offX=offY=0;drawTo(lctx,vid,liveZoom,0,facing==='user');requestAnimationFrame(loop);}
+function pickChar(i){sel=i;offX=offY=0;rot.value=0;
+  document.querySelectorAll('.ch').forEach((e,j)=>e.classList.toggle('on',j===i));
+  strip.querySelectorAll('img').forEach((e,j)=>e.classList.toggle('on',j===i));draw();}
+function buildStrip(){if(strip.children.length){strip.querySelectorAll('img').forEach((e,j)=>e.classList.toggle('on',j===sel));strip.children[sel].scrollIntoView({inline:'center',block:'nearest'});return;}
+  CHARS.forEach((c,i)=>{const im=document.createElement('img');im.src=c.src;im.onclick=()=>pickChar(i);if(i===sel)im.className='on';strip.appendChild(im);});}
+let lp=null;
+lv.addEventListener('touchstart',e=>{if(e.touches.length>=2){const a=e.touches[0],b=e.touches[1];lp={d:Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY),z:liveZoom};}},{passive:true});
+lv.addEventListener('touchmove',e=>{if(lp&&e.touches.length>=2){e.preventDefault();const a=e.touches[0],b=e.touches[1];liveZoom=Math.min(8,Math.max(0.8,lp.z*Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)/lp.d));}},{passive:false});
+lv.addEventListener('touchend',()=>{lp=null;});
+lv.addEventListener('wheel',e=>{e.preventDefault();liveZoom=Math.min(8,Math.max(0.8,liveZoom*(e.deltaY<0?1.1:1/1.1)));},{passive:false});
 async function flipCam(){facing=facing==='user'?'environment':'user';stopCam();await openCam();}
 function snap(){
   if(!vid.videoWidth)return;
   const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;
   const x=c.getContext('2d');if(facing==='user'){x.translate(c.width,0);x.scale(-1,1);}
-  x.drawImage(vid,0,0);closeCam();
-  face=new Image();face.onload=()=>{offX=offY=0;setZoom(1);};face.src=c.toDataURL('image/jpeg',0.92);
+  x.drawImage(vid,0,0);const z=liveZoom;closeCam();
+  face=new Image();face.onload=()=>{offX=offY=0;rot.value=0;setZoom(z);cv.scrollIntoView({behavior:'smooth',block:'center'});};face.src=c.toDataURL('image/jpeg',0.92);
 }
 sz.oninput=()=>{zoom=Z0*Math.pow(Z1/Z0,sz.value/1000);draw();};rot.oninput=draw;
 
