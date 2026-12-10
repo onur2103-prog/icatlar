@@ -38,12 +38,22 @@ input[type=file]{display:none}
 .shot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#ffd84d}
 .row2{display:flex;gap:6px}.row2 .btn{margin-top:0;font-size:.85rem;padding:12px 6px}
 .zr{display:flex;align-items:center;gap:8px}.zr input{flex:1}
+.gbox{background:rgba(0,0,0,.25);border-radius:12px;padding:10px}
+.gbox h3{font-size:.9rem;color:#ffd84d;margin-bottom:4px}
+.gl{display:flex;gap:6px;overflow-x:auto;min-height:10px;margin:6px 0}
+.gi{position:relative;flex:none}.gi img{height:70px;background:#fff;border-radius:8px}
+.gi b{position:absolute;top:-4px;right:-4px;background:#c00;color:#fff;border-radius:50%;width:20px;height:20px;font-size:.7rem;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.gbox input[type=text]{width:100%;padding:8px;border-radius:8px;border:none;font-size:.9rem;margin-top:4px}
+.b3{background:#2e8b57;color:#fff}
+#res{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:98;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}
+#res.on{display:flex}#res img{max-width:100%;max-height:75vh;border-radius:10px;background:#fff}
+#res .row2{width:100%;max-width:420px}
 .zb{width:40px;height:40px;border-radius:50%;border:none;background:#ffd84d;color:#5a0d17;font-size:1.5rem;font-weight:800;cursor:pointer;flex:none}
 </style>
 </head>
 <body>
 <h1>🎄 Noel Yüz Değiştir</h1>
-<p class="sub">1) Karakter seç · 2) Fotoğraf çek · 3) İndir · <b>sürüm 10</b></p>
+<p class="sub">1) Karakter seç · 2) Fotoğraf çek · 3) İndir · <b>sürüm 11</b></p>
 <div id="msg"></div>
 <div class="app">
  <div class="left">
@@ -61,6 +71,17 @@ input[type=file]{display:none}
   </div>
   <button class="btn b2" onclick="dl()">⬇️ Resmi İndir</button>
   <p class="tip">Tek parmakla kaydır · iki parmakla büyüt/döndür</p>
+  <div class="gbox">
+   <h3>👨‍👩‍👧 Grup / Süs Sayfası</h3>
+   <p class="tip" style="text-align:left">Her kişiyi hazırlayınca "Gruba Ekle"ye bas. Sonra hepsini tek resimde ya da kesip asmalık süs sayfasında birleştir.</p>
+   <button class="btn b3" onclick="addGroup()">➕ Gruba Ekle (<span id="gn">0</span>)</button>
+   <div class="gl" id="gl"></div>
+   <input type="text" id="gt" value="Mutlu Yıllar 2027" maxlength="40" placeholder="Resmin yazısı">
+   <div class="row2" style="margin-top:6px">
+    <button class="btn b1" onclick="groupPic()">🖼️ Grup Resmi</button>
+    <button class="btn b2" onclick="ornPage()">✂️ Süs Sayfası</button>
+   </div>
+  </div>
  </div>
  <canvas id="cv" width="800" height="1000"></canvas>
 </div>
@@ -73,6 +94,13 @@ input[type=file]{display:none}
   <button class="cb" onclick="closeCam()">✕</button>
   <button class="shot" onclick="snap()"></button>
   <button class="cb" onclick="flipCam()">🔄</button>
+ </div>
+</div>
+<div id="res">
+ <img id="resi">
+ <div class="row2">
+  <button class="btn b1" onclick="saveRes()">⬇️ İndir</button>
+  <button class="btn b2" onclick="res.classList.remove('on')">✕ Kapat</button>
  </div>
 </div>
 <script>
@@ -105,9 +133,9 @@ function hole(){
   return{cx:r.x+c.fx*r.w+offX,cy:r.y+c.fy*r.h+offY,w:c.hw*r.w*1.15,h:c.hh*r.h*1.15,r};
 }
 function draw(){drawTo(ctx,face,zoom,+rot.value,false);}
-function drawTo(ctx,src,zm,rt,mir){
+function drawTo(ctx,src,zm,rt,mir,clear){
   const img=imgs[sel];if(!img.naturalWidth)return;
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  if(clear)ctx.clearRect(0,0,cv.width,cv.height);else{ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);}
   const h=hole();
   const sw=src&&(src.naturalWidth||src.videoWidth),sh=src&&(src.naturalHeight||src.videoHeight);
   if(src&&sw){
@@ -180,6 +208,72 @@ function up(e){if(e&&e.touches&&e.touches.length===1&&pinch){pinch=null;const[x,
 cv.addEventListener('wheel',e=>{if(!face)return;e.preventDefault();zoomBy(e.deltaY<0?1.1:1/1.1);},{passive:false});
 cv.addEventListener('mousedown',down);addEventListener('mousemove',move);addEventListener('mouseup',up);
 cv.addEventListener('touchstart',down,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',up);
+
+// ---- Grup / Süs sayfası ----
+const group=[],gl=document.getElementById('gl'),gn=document.getElementById('gn'),res=document.getElementById('res'),resi=document.getElementById('resi');
+let resBlob=null,resName='';
+function addGroup(){
+  if(!face){msg.textContent='Önce bir fotoğraf çek ya da galeriden seç, sonra gruba ekle.';msg.style.display='block';return;}
+  msg.style.display='none';
+  const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;
+  drawTo(t.getContext('2d'),face,zoom,+rot.value,false,true);
+  const r=rect(imgs[sel]),c=document.createElement('canvas');c.width=Math.round(r.w);c.height=Math.round(r.h);
+  c.getContext('2d').drawImage(t,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+  group.push(c);renderGroup();
+}
+function renderGroup(){
+  gl.innerHTML='';gn.textContent=group.length;
+  group.forEach((c,i)=>{const d=document.createElement('div');d.className='gi';
+    d.innerHTML='<img src="'+c.toDataURL()+'"><b>✕</b>';d.querySelector('b').onclick=()=>{group.splice(i,1);renderGroup();};gl.appendChild(d);});
+}
+function needGroup(){if(group.length)return true;msg.textContent='Grup boş: önce en az bir kişiyi "Gruba Ekle" ile ekle.';msg.style.display='block';return false;}
+function outline(c,px,col){ // kesim çizgisi için karakterin dışına kalın kenar
+  const o=document.createElement('canvas');o.width=c.width+px*2;o.height=c.height+px*2;const x=o.getContext('2d');
+  for(let a=0;a<360;a+=15){const r=a*Math.PI/180;x.drawImage(c,px+Math.cos(r)*px,px+Math.sin(r)*px);}
+  x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,o.width,o.height);
+  x.globalCompositeOperation='source-over';return o;
+}
+function sticker(c,px){ // gri kesim çizgisi + beyaz kenar + karakter
+  const g=outline(c,px+3,'#9a9a9a'),w=outline(c,px,'#ffffff'),o=document.createElement('canvas');o.width=g.width;o.height=g.height;
+  const x=o.getContext('2d');x.drawImage(g,0,0);x.drawImage(w,3,3);x.drawImage(c,px+3,px+3);return o;
+}
+function title(x,W,y,size){
+  const t=document.getElementById('gt').value.trim();if(!t)return 0;
+  x.font='900 '+size+'px "Comic Sans MS",system-ui,sans-serif';x.textAlign='center';x.lineJoin='round';
+  x.lineWidth=size*0.22;x.strokeStyle='#5a0d17';x.strokeText(t,W/2,y);x.fillStyle='#ffd84d';x.fillText(t,W/2,y);return 1;
+}
+function groupPic(){
+  if(!needGroup())return;
+  const n=group.length,W=1080,H=1350,o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#b3122e');g.addColorStop(1,'#14532d');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<70;i++){const sx=(i*197)%W,sy=(i*331)%H,r=2+(i%4);x.beginPath();x.arc(sx,sy,r,0,7);x.fill();}
+  const hasT=title(x,W,150,Math.min(110,W*1.6/Math.max(8,document.getElementById('gt').value.length)));
+  const top=hasT?210:40,rows=n<=4?1:2,per=Math.ceil(n/rows),cellW=W/per*1.3,cellH=(H-top-30)/rows;
+  for(let i=0;i<n;i++){const c=group[i],rw=Math.floor(i/per),cnt=rw<rows-1?per:n-per*(rows-1),col=i-rw*per;
+    const s=Math.min(cellW/c.width,cellH/c.height),w=c.width*s,h=c.height*s;
+    const step=Math.min(cellW*0.9,(W-40-w)/Math.max(1,cnt-1)),total=step*(cnt-1)+w,x0=(W-total)/2;
+    const st=sticker(c,10);const k=w/c.width;x.drawImage(st,x0+col*step-13*k,top+rw*cellH+(cellH-h)*0.55-13*k,st.width*k,st.height*k);}
+  show(o,'noel-grup.png');
+}
+function ornPage(){
+  if(!needGroup())return;
+  const W=2480,H=3508,o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d'); // A4, 300 dpi
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const hasT=title(x,W,230,150);
+  x.font='600 48px system-ui';x.fillStyle='#777';x.textAlign='center';x.fillText('Gri çizgiden kes · üstteki delikten kurdele geçirip as',W/2,hasT?330:120);
+  const n=Math.max(6,group.length),items=Array.from({length:n},(_,i)=>group[i%group.length]); // sayfayı doldurmak için tekrarla
+  const cols=n<=4?2:3,rows=Math.ceil(n/cols),top=hasT?400:200,cw=(W-200)/cols,ch=(H-top-150)/rows;
+  for(let i=0;i<n;i++){const c=items[i],st=sticker(c,26),s=Math.min(cw*0.9/st.width,ch*0.9/st.height),w=st.width*s,h=st.height*s;
+    const cx=100+(i%cols)*cw+cw/2,cy=top+Math.floor(i/cols)*ch+ch/2;
+    x.drawImage(st,cx-w/2,cy-h/2,w,h);
+    x.strokeStyle='#9a9a9a';x.lineWidth=5;x.beginPath();x.arc(cx,cy-h/2+30,14,0,7);x.stroke();}
+  show(o,'noel-sus-sayfasi.png');
+}
+function show(o,name){o.toBlob(b=>{resBlob=b;resName=name;resi.src=URL.createObjectURL(b);res.classList.add('on');},'image/png');}
+async function saveRes(){if(!resBlob)return;
+  let d=null;try{d=await claude.use('downloads');}catch(_){}
+  if(d){await d.save(resBlob,{filename:resName});}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(resBlob);a.download=resName;a.click();}}
 
 function dl(){
   cv.toBlob(async blob=>{
