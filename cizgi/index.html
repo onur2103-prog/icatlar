@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://yt3.googleusercontent.com https://yt3.ggpht.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Çizgi Dünyası"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no"><meta name="description" content="Çocuklar için resmî kanallardan 60 çizgi film"><meta name="theme-color" content="#5b34e8">
+<link rel="apple-touch-icon" href="ikon-180.png"><link rel="icon" href="ikon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<title>Çizgi Dünyası</title>
+<style>
+:root{--z:#24105f;--z2:#3a1e8f;--kart:#4527a6;--sari:#ffd93d;--turuncu:#ff9f43;--pembe:#ff5a7a;--yesil:#3ddc97;--mavi:#38bdf8;--yazi:#fff;--soluk:#cbbdf7}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Baloo 2",Nunito,"Google Sans",Roboto,system-ui,sans-serif;background:var(--z);color:var(--yazi);overflow:hidden;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sari);outline-offset:2px}
+#govde{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0,#5b34e8 0,#3a1e8f 45%,#24105f 100%)}
+.sayfa{flex:1;overflow-y:auto;overflow-x:hidden;display:none;padding-bottom:24px;scrollbar-width:none}
+.sayfa.acik{display:block}
+::-webkit-scrollbar{display:none}
+.ust{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+.ust svg{width:50px;height:50px;flex:none}
+.ust h1{font-size:27px;font-weight:900;letter-spacing:-.5px;line-height:1}
+.ust h1 i{font-style:normal}
+h2{font-size:20px;font-weight:900;padding:22px 18px 10px;display:flex;align-items:center;gap:9px}
+h2 button{margin-left:auto;font-size:13.5px;font-weight:800;background:#ffffff22;border-radius:99px;padding:8px 14px}
+.serit{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:2px 18px 6px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:18px}
+.serit>*{flex:none;scroll-snap-align:start}
+
+/* büyük kapak */
+.kapak{position:relative;margin:8px 18px 0;border-radius:28px;overflow:hidden;aspect-ratio:16/10;background:var(--kart);display:block;width:calc(100% - 36px);text-align:left;box-shadow:0 12px 30px #0d043a88}
+.kapak img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.13)}
+.kapak:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#1a0a4ddd 88%)}
+.kapak .alt{position:absolute;z-index:1;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:12px}
+.kapak b{font-size:18px;font-weight:900;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kapak small{display:block;color:var(--sari);font-weight:800;font-size:13px;margin-bottom:2px}
+.oynat{width:58px;height:58px;border-radius:50%;background:var(--sari);flex:none;display:grid;place-items:center;box-shadow:0 5px 0 #d99b00}
+.oynat svg{width:26px;height:26px;margin-left:4px}
+
+/* yuvarlak karakterler */
+.kar{width:88px;text-align:center}
+.kar .yuz{width:84px;height:84px;margin:0 auto 7px}
+.kar span{font-size:13px;font-weight:800;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yuz{border-radius:50%;overflow:hidden;border:4px solid var(--r,#fff);background:var(--r,#fff);display:grid;place-items:center;font-size:30px;font-weight:900;color:#fff;box-shadow:0 5px 14px #0d043a66}
+.yuz img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* video kartı */
+.vid{width:224px;text-align:left;position:relative}
+.vid .res{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:var(--kart)}
+.vid .res img{width:100%;height:100%;object-fit:cover;display:block}
+.vid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;font-weight:800;line-height:1.25;margin-top:8px}
+.vid small{color:var(--soluk);font-size:12.5px;font-weight:700;display:block;margin-top:2px}
+.sure{position:absolute;right:8px;bottom:8px;background:#1a0a4dd9;border-radius:9px;padding:2px 7px;font-size:12px;font-weight:800}
+.yeni{position:absolute;left:8px;top:8px;background:var(--pembe);border-radius:9px;padding:2px 8px;font-size:12px;font-weight:900}
+.ilerle{position:absolute;left:0;right:0;bottom:0;height:6px;background:#ffffff55}
+.ilerle i{display:block;height:100%;background:var(--pembe)}
+.sirali{padding-left:44px;width:250px}
+.sirali .no{position:absolute;left:0;top:14px;width:52px;text-align:center;font-size:74px;font-weight:900;line-height:1;color:var(--sari);text-shadow:0 4px 0 #d9730099;letter-spacing:-6px}
+.sirali.iki{padding-left:74px;width:280px}.sirali.iki .no{width:84px}
+
+/* ızgaralar */
+.izgara{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:18px 14px;padding:6px 18px}
+.izgara .vid{width:auto}
+.cizgiler{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 12px;padding:8px 18px}
+.cizgiler .kar{width:auto}.cizgiler .yuz{width:min(100%,104px);height:auto;aspect-ratio:1}
+.cipler{display:flex;gap:9px;overflow-x:auto;padding:6px 18px 8px;scrollbar-width:none}
+.cip{flex:none;background:#ffffff1f;border-radius:99px;padding:11px 17px;font-weight:800;font-size:15px}
+.cip.sec{background:var(--sari);color:#3b1b00}
+
+/* dizi sayfası */
+.diziUst{position:relative;padding:14px 18px 20px;text-align:center;background:linear-gradient(var(--r),transparent)}
+.diziUst .yuz{width:118px;height:118px;margin:4px auto 10px;border-color:#fff}
+.diziUst h1{font-size:26px;font-weight:900;line-height:1.1}
+.yuvarlak{width:50px;height:50px;border-radius:50%;background:#1a0a4d8c;display:grid;place-items:center;flex:none}
+.yuvarlak svg{width:25px;height:25px}
+.diziUst .yuvarlak{position:absolute;top:14px}.diziUst .sol{left:16px}.diziUst .sag{right:16px}
+.kalp.dolu svg path{fill:var(--pembe);stroke:var(--pembe)}
+
+/* arama */
+.araKutu{margin:14px 18px 6px;display:flex;align-items:center;gap:10px;background:#fff;color:#24105f;border-radius:99px;padding:5px 8px 5px 18px}
+.araKutu input{flex:1;min-width:0;height:46px;font-size:17px;font-weight:700;outline:0;user-select:text;-webkit-user-select:text}
+.araKutu input::placeholder{color:#7b6bb0}
+.araKutu button{width:46px;height:46px;border-radius:50%;background:var(--pembe);display:grid;place-items:center}
+.araKutu svg{width:22px;height:22px}
+
+/* alt menü */
+nav{display:flex;background:#1a0a4d;padding:7px 6px 9px;border-radius:24px 24px 0 0;flex:none}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:800;color:var(--soluk);min-height:50px;justify-content:center}
+nav svg{width:27px;height:27px}
+nav .sec{color:var(--sari)}
+
+/* oynatıcı */
+#oynatici{position:fixed;inset:0;background:var(--z);display:none;flex-direction:column;z-index:20}
+#oynatici.acik{display:flex}
+#ekran{position:relative;width:100%;aspect-ratio:16/9;max-height:62vh;background:#000;flex:none}
+#ekran iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.oAlt{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:20px}
+.oBas{padding:14px 18px 4px}
+.oBas b{font-size:18.5px;font-weight:900;line-height:1.25;display:block}
+.oBas small{color:var(--sari);font-weight:800;font-size:14px}
+.oTus{display:flex;gap:12px;justify-content:center;align-items:center;padding:12px 18px 2px}
+.oTus .yuvarlak{background:#ffffff24;width:58px;height:58px}
+.oTus .buyuk{width:auto;padding:0 24px;border-radius:99px;background:var(--sari);color:#3b1b00;display:flex;gap:9px;align-items:center;font-weight:900;font-size:16.5px}
+@media (orientation:landscape) and (max-height:560px){
+ #oynatici{flex-direction:row}#ekran{width:62%;height:100%;aspect-ratio:auto;max-height:none}
+ .kapak{aspect-ratio:auto;height:200px}
+}
+.bos{text-align:center;padding:48px 30px;color:var(--soluk);font-weight:700;font-size:16px;line-height:1.45}
+.bos svg{width:120px;height:120px;display:block;margin:0 auto 12px}
+.bos button{margin-top:16px;background:var(--sari);color:#3b1b00;border-radius:99px;padding:13px 26px;font-weight:900}
+.iskelet{background:linear-gradient(100deg,#4527a6 30%,#6a48d6 50%,#4527a6 70%);background-size:250% 100%;animation:parla 1.3s infinite linear}
+@keyframes parla{from{background-position:120% 0}to{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){.iskelet{animation:none}}
+.imzaAlt{text-align:center;padding:30px 0 8px}
+.imza{font-family:"Dancing Script",cursive;font-weight:700;font-size:34px;color:var(--sari);display:block;line-height:1.1}
+.imzaAlt small{color:var(--soluk);font-weight:700;font-size:12.5px}
+#acilis{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 38%,#7c5cff,#5b34e8 45%,#24105f);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s}
+#acilis svg{width:190px;height:190px;animation:zipla .7s cubic-bezier(.3,1.7,.5,1)}
+#acilis h1{font-size:38px;font-weight:900;margin:8px 0 2px}
+@keyframes zipla{from{transform:scale(.3) translateY(80px)}to{transform:none}}
+#mesaj{position:fixed;left:50%;bottom:96px;transform:translate(-50%,30px);background:#fff;color:#24105f;font-weight:800;border-radius:99px;padding:12px 22px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:88vw;text-align:center}
+#mesaj.acik{opacity:1;transform:translate(-50%,0)}
+@font-face{font-family:"Dancing Script";src:url(DancingScript.ttf);font-weight:400 700}
+html{background:#24105f}
+body{position:fixed;inset:0;height:auto;-webkit-text-size-adjust:100%;font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+button{touch-action:manipulation}
+#govde{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.sayfa,.oAlt{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+nav{padding-bottom:calc(9px + env(safe-area-inset-bottom)*.7)}
+#oynatici{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.oAlt{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#mesaj{bottom:calc(96px + env(safe-area-inset-bottom))}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{display:none}
+[hidden]{display:none!important}
+#kurulum{position:fixed;inset:0;z-index:40;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0,#5b34e8 0,#3a1e8f 45%,#24105f 100%);padding:calc(26px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center}
+#kurulum>img{width:104px;height:104px;border-radius:24px;box-shadow:0 12px 30px #0d043a88}
+#kurulum h1{font-size:29px;font-weight:900;margin:14px 0 4px}#kurulum p{color:var(--soluk);font-weight:700;font-size:16px;line-height:1.4}
+#kurulum ol{list-style:none;padding:0;margin:20px 0;width:100%;max-width:420px;text-align:left}
+#kurulum li{display:flex;gap:14px;align-items:center;background:#ffffff1c;border-radius:20px;padding:14px 16px;margin-top:10px;font-size:16.5px;font-weight:600;line-height:1.35}
+#kurulum li i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--sari);color:#3b1b00;font-style:normal;font-weight:900;display:grid;place-items:center}
+#kurulum svg{width:21px;height:21px;fill:none;stroke:var(--sari);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+#kurGec{color:var(--soluk);font-weight:800;font-size:15px;padding:14px 20px;text-decoration:underline}
+@media (orientation:landscape) and (max-height:560px){
+ .oTus{gap:6px;padding:10px 8px 2px}.oTus .yuvarlak{width:44px;height:44px}.oTus .buyuk{width:auto;padding:0 12px;font-size:14px;gap:6px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><g id="tv"><defs><linearGradient id="tvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC247"/><stop offset="1" stop-color="#FF7A2F"/></linearGradient>
+<linearGradient id="tvE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF5"/><stop offset="1" stop-color="#FFE9C7"/></linearGradient></defs>
+<ellipse cx="54" cy="85.5" rx="21" ry="2.6" fill="#1B0A5E" opacity=".35"/>
+<g fill="#fff" stroke="#fff" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><path d="M47 38 L40.5 27.5 M61 38 L67.5 27.5" stroke-width="7"/><circle cx="40" cy="26.5" r="3.9"/><circle cx="68" cy="26.5" r="3.9"/><rect x="38" y="78" width="9" height="7.5" rx="3.6"/><rect x="61" y="78" width="9" height="7.5" rx="3.6"/><rect x="25" y="35" width="58" height="46" rx="14"/></g>
+<g stroke="#5A2A0C" stroke-width="2.6" stroke-linecap="round"><path d="M47 38 L40.5 27.5"/><path d="M61 38 L67.5 27.5"/></g>
+<circle cx="40" cy="26.5" r="3.9" fill="#38BDF8"/><circle cx="68" cy="26.5" r="3.9" fill="#3DDC97"/><circle cx="38.8" cy="25.2" r="1.1" fill="#fff" opacity=".8"/><circle cx="66.8" cy="25.2" r="1.1" fill="#fff" opacity=".8"/>
+<rect x="38" y="78" width="9" height="7.5" rx="3.6" fill="#D9541A"/><rect x="61" y="78" width="9" height="7.5" rx="3.6" fill="#D9541A"/>
+<rect x="25" y="36" width="58" height="45" rx="14" fill="#D9541A"/><rect x="25" y="35" width="58" height="43.5" rx="14" fill="url(#tvG)"/>
+<path d="M33 39.2 Q54 36.4 75 39.2" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".55"/>
+<rect x="30.5" y="41.5" width="47" height="31.5" rx="10" fill="url(#tvE)"/>
+<ellipse cx="44" cy="53.5" rx="4.6" ry="5.6" fill="#2B1766"/><ellipse cx="64" cy="53.5" rx="4.6" ry="5.6" fill="#2B1766"/>
+<circle cx="45.7" cy="51.2" r="1.8" fill="#fff"/><circle cx="65.7" cy="51.2" r="1.8" fill="#fff"/><circle cx="42.6" cy="55.8" r=".9" fill="#fff"/><circle cx="62.6" cy="55.8" r=".9" fill="#fff"/>
+<ellipse cx="37" cy="61" rx="3.4" ry="2.2" fill="#FF8FA3" opacity=".85"/><ellipse cx="71" cy="61" rx="3.4" ry="2.2" fill="#FF8FA3" opacity=".85"/>
+<path d="M47 60.5 Q54 62.4 61 60.5 Q60.6 69.6 54 69.6 Q47.4 69.6 47 60.5Z" fill="#8E1B3A"/><path d="M49.6 67.2 Q54 63.8 58.4 67.2 Q56.8 69.6 54 69.6 Q51.2 69.6 49.6 67.2Z" fill="#FF6B81"/>
+<path d="M48 60.9 Q54 62.4 60 60.9 L59.8 62.7 Q54 64 48.2 62.7Z" fill="#fff"/></g></svg>
+<div id="govde">
+  <div class="sayfa acik" id="s-ev"></div>
+  <div class="sayfa" id="s-liste"></div>
+  <div class="sayfa" id="s-ara"></div>
+  <div class="sayfa" id="s-kalp"></div>
+  <div class="sayfa" id="s-dizi"></div>
+  <nav>
+    <button data-s="ev" class="sec"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2.6 11.2c-.7.6-.3 1.8.7 1.8H5v6.5c0 .8.7 1.5 1.5 1.5H10v-6h4v6h3.5c.8 0 1.5-.7 1.5-1.5V13h1.7c1 0 1.4-1.2.7-1.8z"/></svg>Ana Sayfa</button>
+    <button data-s="liste"><svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="3"/><rect x="13" y="3" width="8" height="8" rx="4"/><rect x="3" y="13" width="8" height="8" rx="4"/><rect x="13" y="13" width="8" height="8" rx="3"/></g></svg>Çizgi Filmler</button>
+    <button data-s="ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.8 15.8 4.7 4.7"/></svg>Ara</button>
+    <button data-s="kalp"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21S3 15.4 3 9.2C3 6.2 5.3 4 8 4c1.7 0 3.2.9 4 2.3C12.800 4.900 14.300 4 16 4c2.700 0 5 2.200 5 5.200C21 15.400 12 21 12 21z"/></svg>Sevdiklerim</button>
+  </nav>
+</div>
+<div id="oynatici"><div id="ekran"></div><div class="oAlt" id="oAlt"></div></div>
+<div id="acilis"><svg viewBox="20 18 68 72"><use href="#tv"/></svg><h1>Çizgi Dünyası</h1><span class="imza">Yunus</span></div>
+<div id="mesaj" role="status"></div>
+<div id="kurulum" hidden><img src="ikon-180.png" alt=""><h1>Çizgi Dünyası</h1><p>60 çizgi film, hepsi resmî kanallardan.<br>iPhone’una böyle kuruyorsun:</p>
+<ol><li><i>1</i><span>Bu sayfayı <b>Safari</b>’de aç. WhatsApp ya da Instagram içindeysen önce Safari’ye geç.</span></li>
+<li><i>2</i><span><b>Paylaş</b> düğmesine dokun <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> Görmüyorsan önce <b>•••</b> düğmesine dokun.</span></li>
+<li><i>3</i><span><b>Ana Ekrana Ekle</b>’yi seç, sonra <b>Ekle</b>’ye dokun.</span></li></ol>
+<button id="kurGec">Şimdilik burada izle</button><span class="imza">Yunus</span></div>
+<script src="kopru.js"></script>
+<script src="diziler.js"></script>
+<script src="tohum.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
